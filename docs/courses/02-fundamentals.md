@@ -1,123 +1,184 @@
-# Module 2: Docker/Podman Fundamentals
+# Module 2: Fundamentals
 
-Understand images, layers, registries, and how containerization really works.
+Now that you've run a container, let's understand how images work, where they come from, and how to use them.
 
-## Images: The Building Blocks
+## Images: Templates for Containers
 
-An **image** is a read-only template for creating containers. Think of it as:
-- A snapshot of an entire file system
-- Packaged with all dependencies
-- Immutable (doesn't change once built)
+An **image** is like a frozen snapshot of an entire system. It contains the OS, libraries, configuration—everything your application needs. Once you build an image, it doesn't change. You can run it a thousand times and get the same result every time.
 
-### Image Layers
+Think of it this way: a recipe (image) produces the same dish (container) every time you cook it.
 
-Images are built in **layers**, each representing a step:
+### How Images Are Built: Layers
+
+Images are constructed in **layers**, each one stacking on top of the previous. This matters because:
+- Docker/Podman caches each layer
+- Changing line 5 only rebuilds layers 5 onward
+- Smaller, focused layers = faster builds
+
+Here's what a typical image looks like internally:
 
 ```dockerfile
-FROM ubuntu:22.04          # Layer 1: Base OS
-RUN apt-get update         # Layer 2: Update packages
-RUN apt-get install curl   # Layer 3: Install curl
-COPY app.py /app/          # Layer 4: Copy application
-CMD ["python", "app.py"]   # Layer 5: Default command
+FROM ubuntu:24.04              # Layer 1: Base OS (everything starts here)
+RUN apt-get update             # Layer 2: Update package lists
+RUN apt-get install -y python3.12  # Layer 3: Install Python
+COPY app.py /app/              # Layer 4: Copy your code
+CMD ["python3.12", "app.py"]   # Layer 5: Default command to run
 ```
 
-Each layer is cached, so rebuilding only recalculates changed layers.
+**Why layers matter:** If you rebuild and only change line 4 (your code), Podman/Docker skip rebuilding layers 1-3. This is why rebuilds are usually fast.
 
 ## Registries: Where Images Live
 
-A **registry** is a repository of images. Docker Hub is the default:
+Images are stored in **registries**—think of them as package repositories. Docker Hub is the default and free. When you run `podman run ubuntu:24.04`, it automatically downloads the `ubuntu:24.04` image from Docker Hub if you don't have it locally.
 
-=== "Windows (PowerShell)"
+You can search, download (pull), and see what you have locally:
+
+### Windows 11
+
+=== "Podman"
 
     ```powershell
-    # Search for an image
+    # Search Docker Hub for images
+    podman search ubuntu
+    
+    # Download (pull) an image
+    podman pull python:3.12-slim
+    
+    # List images you have locally
+    podman images
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # Search Docker Hub for images
     docker search ubuntu
     
-    # Pull an image (download)
-    docker pull python:3.11-slim
+    # Download (pull) an image
+    docker pull python:3.12-slim
     
-    # List local images
+    # List images you have locally
     docker images
     ```
 
-=== "Linux & macOS (Bash)"
+### Linux & macOS
+
+=== "Podman"
 
     ```bash
-    # Search for an image
+    # Search Docker Hub for images
+    podman search ubuntu
+    
+    # Download (pull) an image
+    podman pull python:3.12-slim
+    
+    # List images you have locally
+    podman images
+    ```
+
+=== "Docker"
+
+    ```bash
+    # Search Docker Hub for images
     docker search ubuntu
     
-    # Pull an image (download)
-    docker pull python:3.11-slim
+    # Download (pull) an image
+    docker pull python:3.12-slim
     
-    # List local images
+    # List images you have locally
     docker images
     ```
 
-### Image Tags
+### Understanding Image Tags
 
-Tags identify specific versions:
+When you see `python:3.12-slim`, that's an image name with a **tag**. The tag specifies the version:
 
-```
-python:3.11-slim  ← Image name : tag
-```
+- `ubuntu:latest` - Most recent version (default if you don't specify a tag)
+- `python:3.12-slim` - Python 3.12 in a minimal image (smaller than `3.12`)
+- `postgres:15` - PostgreSQL version 15
 
-- `latest` - Most recent version (default if not specified)
-- `3.11-slim` - Specific version (recommended)
-- `3.11` - Minor version (updates automatically)
+**Pro tip:** Always specify a tag. Using `ubuntu:latest` in production means you don't know what version will run tomorrow when Docker Hub updates it.
 
 ## Running Containers from Images
 
-Every `docker run` command:
+When you run a container, here's what happens behind the scenes:
 
-1. Checks if image exists locally
-2. If not, pulls from registry
-3. Creates a new container
-4. Runs the specified command
+1. Podman/Docker checks if the image exists locally
+2. If not, it downloads from Docker Hub
+3. It creates a new container instance
+4. It runs the command you specified
 
-=== "Windows (PowerShell)"
+### Windows 11
+
+=== "Podman"
 
     ```powershell
-    # Run a command, then exit
-    docker run python:3.11 python -c "print('Hello')"
+    # Run a command and exit
+    podman run python:3.12-slim python -c "print('Hello from Python 3.12')"
     
-    # Run interactively
-    docker run -it ubuntu:22.04 bash
+    # Run interactively (you get a shell)
+    podman run -it ubuntu:24.04 bash
     
-    # Run in background
+    # Run in the background
+    podman run -d --name web-server nginx
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # Run a command and exit
+    docker run python:3.12-slim python -c "print('Hello from Python 3.12')"
+    
+    # Run interactively (you get a shell)
+    docker run -it ubuntu:24.04 bash
+    
+    # Run in the background
     docker run -d --name web-server nginx
     ```
 
-=== "Linux & macOS (Bash)"
+### Linux & macOS
+
+=== "Podman"
 
     ```bash
-    # Run a command, then exit
-    docker run python:3.11 python -c "print('Hello')"
+    # Run a command and exit
+    podman run python:3.12-slim python -c "print('Hello from Python 3.12')"
     
-    # Run interactively
-    docker run -it ubuntu:22.04 bash
+    # Run interactively (you get a shell)
+    podman run -it ubuntu:24.04 bash
     
-    # Run in background
+    # Run in the background
+    podman run -d --name web-server nginx
+    ```
+
+=== "Docker"
+
+    ```bash
+    # Run a command and exit
+    docker run python:3.12-slim python -c "print('Hello from Python 3.12')"
+    
+    # Run interactively (you get a shell)
+    docker run -it ubuntu:24.04 bash
+    
+    # Run in the background
     docker run -d --name web-server nginx
     ```
 
-## Essential Flags
+## Common Flags You'll Use
 
-| Flag | Meaning |
-|------|---------|
-| `-it` | Interactive terminal (stdin + tty) |
-| `-d` | Detach (run in background) |
-| `--name` | Give the container a name |
-| `-p 8000:8000` | Port mapping (host:container) |
-| `-e VAR=value` | Environment variable |
-| `-v /host:/container` | Volume/mount |
+| Flag | What It Does |
+|------|-------------|
+| `-it` | Interactive terminal—you can type in the container |
+| `-d` | Run in the background (detached) |
+| `--name my-app` | Give the container a name (easier to reference) |
+| `-p 8000:8000` | Map port 8000 on your machine to port 8000 in container |
+| `-e VAR=value` | Set an environment variable |
+| `-v /host:/container` | Mount a folder from your machine into the container |
 
 ## What's Next?
 
-In **Module 3: Containerizing Applications**, you'll learn:
-- How to write a Dockerfile
-- Best practices for building efficient images
-- Building and running your own containers
+In **Module 3: Containerizing Applications**, you'll stop using pre-built images and create your own by writing a Dockerfile.
 
 ---
 
-**Note:** This module is a foundation for upcoming modules. Master the concepts here before moving on.
+**Key Takeaway:** Images are immutable blueprints. Registries store them. Containers are running instances of those images. When you understand this relationship, everything else clicks into place.

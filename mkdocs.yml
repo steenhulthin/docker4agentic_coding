@@ -40,9 +40,12 @@ nav:
     - Module 4 - Networking: courses/04-networking.md
     - Module 5 - Agent Setup: courses/05-agent-setup.md
     - Module 6 - LLM Integration: courses/06-llm-integration.md
+    - Module 7 - Building with Agents: courses/07-building-with-agents.md
+    - Module 8 - Troubleshooting & Cleanup: courses/08-troubleshooting-cleanup.md
   - Deep-Dives:
     - Databases in Containers: courses/deep-dives/databases.md
     - VCS & Container Setup: courses/deep-dives/vcs-setup.md
+    - GUI in Containers: courses/deep-dives/gui-in-container.md
   - Resources:
     - Examples: resources/examples.md
     - FAQ: resources/faq.md

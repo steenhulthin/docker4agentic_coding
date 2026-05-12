@@ -31,7 +31,7 @@ Containerization solves all of these by isolating your entire environment inside
 
 ## Course Overview
 
-### Core Modules (6 modules, ~60-90 minutes)
+### Core Modules (8 modules, ~120-150 minutes)
 
 1. **Getting Started** - Installation and your first container
 2. **Fundamentals** - Images, containers, and how they work
@@ -39,11 +39,14 @@ Containerization solves all of these by isolating your entire environment inside
 4. **Networking** - Containers talking to each other, Docker Compose
 5. **Agent Setup** - Running Claude Code or Open Code in a container
 6. **LLM Integration** - Cloud APIs and local Ollama with optional GPU
+7. **Building with Agents** - Capstone: build real projects using containerized agents
+8. **Troubleshooting & Cleanup** - Privileges, debugging, recovery, and container cleanup
 
 ### Optional Deep-Dives
 
 - **Databases in Containers** - Persist data with PostgreSQL, MongoDB
 - **VCS & Container Setup** - Git workflows for container configuration
+- **GUI in Containers** - Run graphical applications in containers
 
 ## Getting Started
 

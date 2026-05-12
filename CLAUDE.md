@@ -15,13 +15,15 @@ Students will learn to create isolated, reproducible containerized environments 
 
 ## Course Structure
 
-### Core Modules (6 modules, ~60-90 minutes total)
+### Core Modules (8 modules, ~120-150 minutes total)
 1. **Getting Started** - Installation, key concepts, your first container
-2. **Docker/Podman Fundamentals** - Images, containers, Dockerfiles, layers
-3. **Containerizing Applications** - Building custom images, best practices
-4. **Multi-Container Networking** - Docker Compose, container communication, volumes
+2. **Fundamentals** - Images, registries, layers, how containers work
+3. **Custom Images** - Writing Dockerfiles, best practices, optimization
+4. **Networking** - Docker Compose, multi-container systems, volumes
 5. **Agent Harness Setup** - Running Claude Code or Open Code in a container
 6. **LLM Integration** - Cloud APIs and local Ollama setup with optional GPU
+7. **Building with Agents** - Capstone: build a static site and a web app using agents
+8. **Troubleshooting & Cleanup** - Privileges, debugging, container cleanup, recovery
 
 ### Optional Deep-Dives
 - **Databases in Containers** - PostgreSQL, MongoDB examples with persistence

@@ -1,54 +1,110 @@
 # Module 6: LLM Integration
 
-Connect your agent harness to cloud LLMs (OpenAI, Anthropic) or local models (Ollama with GPU support).
+Your agent harness is containerized and ready. Now connect it to an LLM—either a cloud API (OpenAI, Anthropic) or a local model running in its own container (Ollama).
 
-## Cloud LLM Integration
+## Option A: Cloud LLM APIs
 
-### OpenAI API Setup
+This is the simplest path. Your agent container connects to Anthropic, OpenAI, or another cloud LLM API. You already learned how to pass API keys securely in Module 5.
+
+Here's the Dockerfile again (same as Module 5, but explicit):
 
 ```dockerfile
 FROM node:20-slim
 
 WORKDIR /workspace
 
-RUN npm install -g @anthropic-ai/claude-code openai
+# Install Claude Code
+RUN npm install -g @anthropic-ai/claude-code
 
-# Install dependencies
+# System dependencies
 RUN apt-get update && apt-get install -y \
-    git curl python3 python3-pip \
+    git curl \
     && rm -rf /var/lib/apt/lists/*
 
 VOLUME /workspace
-ENV ANTHROPIC_API_KEY=""
 CMD ["/bin/bash"]
 ```
 
-### Running with API Key
+### Running with Anthropic API
 
-=== "Windows (PowerShell)"
+### Windows 11
+
+=== "Podman"
 
     ```powershell
+    # Set your API key
+    $env:ANTHROPIC_API_KEY = "your-key"
+    
+    # Build
+    podman build -t agent-harness .
+    
+    # Run with API key
+    podman run -it \
+      -e ANTHROPIC_API_KEY=$env:ANTHROPIC_API_KEY \
+      -v C:\Users\YourName\projects:/workspace \
+      agent-harness
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # Set your API key
+    $env:ANTHROPIC_API_KEY = "your-key"
+    
+    # Build
+    docker build -t agent-harness .
+    
+    # Run with API key
     docker run -it \
       -e ANTHROPIC_API_KEY=$env:ANTHROPIC_API_KEY \
-      -v C:\workspace:/workspace \
-      my-agent-harness
+      -v C:\Users\YourName\projects:/workspace \
+      agent-harness
     ```
 
-=== "Linux & macOS (Bash)"
+### Linux & macOS
+
+=== "Podman"
 
     ```bash
-    docker run -it \
+    # Set your API key
+    export ANTHROPIC_API_KEY="your-key"
+    
+    # Build
+    podman build -t agent-harness .
+    
+    # Run with API key
+    podman run -it \
       -e ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY \
-      -v ~/workspace:/workspace \
-      my-agent-harness
+      -v ~/projects:/workspace \
+      agent-harness
     ```
 
-## Local LLM with Ollama (+ Optional GPU)
+=== "Docker"
 
-### Docker Compose Setup
+    ```bash
+    # Set your API key
+    export ANTHROPIC_API_KEY="your-key"
+    
+    # Build
+    docker build -t agent-harness .
+    
+    # Run with API key
+    docker run -it \
+      -e ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY \
+      -v ~/projects:/workspace \
+      agent-harness
+    ```
+
+Inside the container, your agent has access to the Anthropic API. It works exactly like running locally, except it's isolated.
+
+## Option B: Local LLM with Ollama
+
+Instead of paying per token to a cloud API, run a local model in its own container. Ollama makes this simple. You get offline capability and can leverage GPU if you have one.
+
+Here's a Docker Compose setup with two containers: your agent and Ollama:
 
 ```yaml
-version: '3'
+version: '3.8'
 
 services:
   agent:
@@ -57,32 +113,86 @@ services:
     volumes:
       - ./workspace:/workspace
     environment:
-      - LOCAL_LLM_URL=http://ollama:11434
+      - OLLAMA_HOST=http://ollama:11434
     depends_on:
       - ollama
     stdin_open: true
     tty: true
-    command: /bin/bash
 
   ollama:
     image: ollama/ollama:latest
-    container_name: ollama-server
+    container_name: ollama
     ports:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    environment:
-      - OLLAMA_HOST=0.0.0.0:11434
 
 volumes:
   ollama_data:
 ```
 
-### With NVIDIA GPU Support
+### Starting Both Containers
+
+### Windows 11
+
+=== "Podman"
+
+    ```powershell
+    # First time: start Ollama and pull a model
+    podman-compose up -d ollama
+    podman-compose exec ollama ollama pull mistral
+    
+    # Then start everything
+    podman-compose up -d
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # First time: start Ollama and pull a model
+    docker-compose up -d ollama
+    docker-compose exec ollama ollama pull mistral
+    
+    # Then start everything
+    docker-compose up -d
+    ```
+
+### Linux & macOS
+
+=== "Podman"
+
+    ```bash
+    # First time: start Ollama and pull a model
+    podman-compose up -d ollama
+    podman-compose exec ollama ollama pull mistral
+    
+    # Then start everything
+    podman-compose up -d
+    ```
+
+=== "Docker"
+
+    ```bash
+    # First time: start Ollama and pull a model
+    docker-compose up -d ollama
+    docker-compose exec ollama ollama pull mistral
+    
+    # Then start everything
+    docker-compose up -d
+    ```
+
+Now Ollama is running in one container, your agent is in another, and they can talk via the hostname `ollama:11434`.
+
+**Common models to pull:**
+- `mistral` - 7B, fast, good quality (recommended start)
+- `llama2` - 7B-70B, depends on your GPU
+- `neural-chat` - 7B, optimized for chat
+
+### GPU Acceleration (Optional)
+
+If you have an NVIDIA GPU, Ollama can use it. Just add `runtime: nvidia` to the Ollama service:
 
 ```yaml
-version: '3'
-
 services:
   ollama:
     image: ollama/ollama:latest
@@ -96,49 +206,44 @@ services:
       - "11434:11434"
 ```
 
-### Starting Ollama
+First-time setup is slow (downloading a 4-7GB model). Subsequent runs are instant because the model is cached. With GPU, inference is 5-10x faster than CPU.
 
-=== "First Time"
+### Testing the Connection
 
-    ```bash
-    docker-compose up -d ollama
-    
-    # Pull a model (takes a few minutes)
-    docker-compose exec ollama ollama pull mistral
-    # or
-    docker-compose exec ollama ollama pull llama2
-    ```
+Inside your agent container, verify Ollama is reachable:
 
-=== "Running Containers"
+```bash
+curl http://ollama:11434/api/tags
+```
 
-    ```bash
-    docker-compose up -d
-    
-    # Test local LLM connection
-    docker-compose exec agent \
-      curl http://ollama:11434/api/generate \
-      -d '{"model":"mistral","prompt":"Hello"}'
-    ```
+You should see a JSON list of models you've pulled.
 
-## GPU Performance Notes
+## Comparison: Cloud vs. Local
 
-| Setup | Speed | GPU Memory | Cost |
-|-------|-------|-----------|------|
-| Cloud API | Fast | N/A | $$$ (per token) |
-| Local Ollama (CPU) | Slow | N/A | Free |
-| Local Ollama (GPU) | Very Fast | 4-12 GB | Free |
+| Aspect | Cloud API | Local Ollama (CPU) | Local Ollama (GPU) |
+|--------|-----------|------------------|-------------------|
+| **Setup** | Set env var, run | Pull model (~10 min) | Pull model, enable GPU |
+| **Speed** | Fast | Slow (tokens/second) | Fast (5-10x faster) |
+| **Cost** | $$$ per token | Free | Free (electricity) |
+| **Offline** | No (needs API) | Yes | Yes |
+| **Hardware** | None | Any | NVIDIA GPU |
 
-**Recommendation:** 
-- Start with cloud APIs (easiest)
-- Switch to local Ollama if you want offline capability
-- Add GPU if you're running models frequently
+**Start here:** Cloud APIs are simplest. Switch to local Ollama if you want offline capability or predictable costs.
 
 ## What's Next?
 
-You've completed all core modules! Optional deep-dives:
-- **Databases in Containers** - Store agent results persistently
-- **VCS & Container Setup** - Git workflows for reproducible environments
+You've completed all core modules! You can now:
+
+- Containerize an agent harness
+- Give it access to cloud LLMs or local models
+- Keep your host system completely clean
+- Share reproducible environments with your team
+
+Next, explore the optional **Deep-Dives**:
+- **Databases in Containers** - Persist agent results in PostgreSQL or MongoDB
+- **VCS & Container Setup** - Git workflows for containerized projects
+- **GUI in Containers** - Run graphical applications in containers (X11 forwarding, browser UIs)
 
 ---
 
-**Congratulations!** You can now containerize AI agent environments with optional GPU support.
+**You did it.** From zero to containerized agent environments. You can scale this to any tool, language, or service. Containers are everywhere in modern software—you now understand how.

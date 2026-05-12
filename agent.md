@@ -126,15 +126,18 @@ Include note: *Performance is 5-10x slower on CPU. GPU is optional but recommend
 
 ```
 docs/courses/
-├── 01-getting-started.md     # Module 1 (COMPLETE)
-├── 02-fundamentals.md         # Module 2 (IN PROGRESS)
-├── 03-custom-images.md        # Module 3 (IN PROGRESS)
-├── 04-networking.md           # Module 4 (IN PROGRESS)
-├── 05-agent-setup.md          # Module 5 (IN PROGRESS)
-├── 06-llm-integration.md      # Module 6 (IN PROGRESS)
+├── 01-getting-started.md          # Module 1 (COMPLETE)
+├── 02-fundamentals.md             # Module 2 (COMPLETE)
+├── 03-custom-images.md            # Module 3 (COMPLETE)
+├── 04-networking.md               # Module 4 (COMPLETE)
+├── 05-agent-setup.md              # Module 5 (COMPLETE)
+├── 06-llm-integration.md          # Module 6 (COMPLETE)
+├── 07-building-with-agents.md     # Module 7 (CAPSTONE - COMPLETE)
+├── 08-troubleshooting-cleanup.md  # Module 8 (PRACTICAL - COMPLETE)
 └── deep-dives/
-    ├── databases.md           # Optional (DRAFTED)
-    └── vcs-setup.md           # Optional (DRAFTED)
+    ├── databases.md               # Optional (DRAFTED)
+    ├── vcs-setup.md               # Optional (DRAFTED)
+    └── gui-in-container.md        # Optional (DRAFTED)
 
 docs/resources/
 ├── examples.md                # Links to examples

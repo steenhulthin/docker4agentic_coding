@@ -1,95 +1,138 @@
-# Module 3: Containerizing Applications
+# Module 3: Custom Images
 
-Learn to build custom Docker images with Dockerfiles.
+So far you've used pre-built images from Docker Hub. Now you'll create your own by writing a Dockerfile—the recipe that builds an image.
 
-## Dockerfile Basics
+## Writing a Dockerfile
 
-A **Dockerfile** is a recipe for building an image. Each line creates a layer.
-
-### Minimal Example
+A **Dockerfile** is a text file with instructions that build an image. Each instruction creates a layer. Here's a working example:
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.12-slim
 WORKDIR /app
-COPY . .
+COPY requirements.txt .
 RUN pip install -r requirements.txt
-CMD ["python", "app.py"]
+COPY app.py .
+CMD ["python3.12", "app.py"]
 ```
 
-**Line-by-line:**
-- `FROM` - Base image to start from
-- `WORKDIR` - Working directory inside container
-- `COPY` - Copy files from host to container
-- `RUN` - Execute commands during build
-- `CMD` - Default command when running
+**What each line does:**
+- `FROM python:3.12-slim` - Start with Python 3.12 (slim = minimal image, faster downloads)
+- `WORKDIR /app` - Set working directory to `/app` inside the container
+- `COPY requirements.txt .` - Copy requirements from your machine into the container
+- `RUN pip install -r requirements.txt` - Install Python packages (executes during build)
+- `COPY app.py .` - Copy your application code
+- `CMD ["python3.12", "app.py"]` - Default command when the container runs
 
-### Building an Image
+The order matters because of layer caching. You'll see why in a moment.
 
-=== "Windows (PowerShell)"
+## Building an Image
+
+Once you've written a Dockerfile, you build it:
+
+### Windows 11
+
+=== "Podman"
 
     ```powershell
-    # Build image named 'my-app'
+    # Build the image and tag it 'my-app:1.0'
+    podman build -t my-app:1.0 .
+    
+    # Run the image
+    podman run my-app:1.0
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # Build the image and tag it 'my-app:1.0'
     docker build -t my-app:1.0 .
     
     # Run the image
     docker run my-app:1.0
     ```
 
-=== "Linux & macOS (Bash)"
+### Linux & macOS
+
+=== "Podman"
 
     ```bash
-    # Build image named 'my-app'
+    # Build the image and tag it 'my-app:1.0'
+    podman build -t my-app:1.0 .
+    
+    # Run the image
+    podman run my-app:1.0
+    ```
+
+=== "Docker"
+
+    ```bash
+    # Build the image and tag it 'my-app:1.0'
     docker build -t my-app:1.0 .
     
     # Run the image
     docker run my-app:1.0
     ```
 
-## Best Practices
+The `-t` flag tags your image (gives it a name and version). The `.` at the end means "look for Dockerfile in the current directory."
 
-1. **Use specific base image tags** (not `latest`)
-   ```dockerfile
-   FROM python:3.11-slim  # Good
-   FROM python:latest     # Avoid
-   ```
+## Best Practices: Write Images That Don't Waste Time
 
-2. **Minimize layers** - Fewer layers = smaller images
-   ```dockerfile
-   # Good (one layer)
-   RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-   
-   # Avoid (three layers)
-   RUN apt-get update
-   RUN apt-get install -y curl
-   RUN rm -rf /var/lib/apt/lists/*
-   ```
+### 1. Pin Your Base Image (Never Use `latest`)
 
-3. **Copy dependencies first** - Leverage layer caching
-   ```dockerfile
-   COPY requirements.txt .
-   RUN pip install -r requirements.txt
-   COPY . .  # Application code last
-   ```
+```dockerfile
+FROM python:3.12-slim  # ✓ Good - You know what version you get
+FROM python:latest     # ✗ Bad - Changes when Docker Hub updates
+```
 
-4. **Use .dockerignore** - Exclude unnecessary files
-   ```
-   __pycache__
-   *.pyc
-   .git
-   .env
-   ```
+Using `latest` means your builds become unpredictable. Today's build uses Python 3.12, next month it uses 3.13, and your app breaks.
 
-## Multi-Stage Builds (Optional Deep-Dive)
+### 2. Order Matters: Dependencies Before Code
 
-For more on optimizing large applications, see the Deep-Dives section.
+```dockerfile
+# ✓ Good - Leverages caching
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY app.py .
+
+# ✗ Bad - Rebuilds pip install every time you change your code
+COPY . .
+RUN pip install -r requirements.txt
+```
+
+When you change `app.py`, Podman/Docker see that line 3 changed, so they rebuild from layer 3 onward. If you have `COPY . .` before `RUN pip install`, changing your code triggers a full pip install (slow). But if pip install comes first, changing code doesn't touch that layer (fast rebuild).
+
+### 3. Keep Images Lean
+
+Each layer adds to your image size. Combine commands when it makes sense:
+
+```dockerfile
+# ✓ Good - One layer, cleaned up after
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+# ✗ Bad - Two layers (apt cache bloats layer 2)
+RUN apt-get update && apt-get install -y curl
+RUN rm -rf /var/lib/apt/lists/*
+```
+
+### 4. Use `.dockerignore`
+
+Create a `.dockerignore` file to exclude files from being copied into the image:
+
+```
+__pycache__
+*.pyc
+*.log
+.git
+.env
+node_modules
+```
+
+This works like `.gitignore`—it prevents unnecessary files from being added to your image, keeping it smaller and builds faster.
 
 ## What's Next?
 
-In **Module 4: Multi-Container Networking**, you'll learn:
-- How to run multiple containers together
-- Docker Compose for orchestration
-- Container communication
+In **Module 4: Networking**, you'll run multiple containers that talk to each other using Docker Compose.
 
 ---
 
-**Practice:** Build a custom image for a simple application.
+**Next Exercise:** Build your own image using the basic-container example from Module 1 as a reference. Try changing the code and rebuilding—you'll see layer caching in action.
