@@ -1,18 +1,30 @@
 # Basic Container Example
 
-A simple Python web server demonstrating containerization basics.
+A simple Python web server showing the containerization workflow in action.
 
-## What This Shows
+This example runs on **Ubuntu 24.04 LTS with Python 3.12**—the same versions you'd use in production. You'll build an image from a Dockerfile, run it as a container, and test it locally.
 
-- Building a Dockerfile
-- Creating an image
-- Running a container
-- Port mapping
-- Basic HTTP server in Python
+## What You'll Learn
 
-## Quick Start
+- How to write a Dockerfile (the recipe for building images)
+- Building an image from a Dockerfile
+- Running a container from that image
+- Port mapping (connecting your machine to the container)
+- How changes to code require a rebuild
 
-### Build the Image
+## Build the Image
+
+=== "Podman (Linux/macOS)"
+
+    ```bash
+    podman build -t basic-app:1.0 .
+    ```
+
+=== "Docker"
+
+    ```bash
+    docker build -t basic-app:1.0 .
+    ```
 
 === "Windows (PowerShell)"
 
@@ -20,13 +32,23 @@ A simple Python web server demonstrating containerization basics.
     docker build -t basic-app:1.0 .
     ```
 
-=== "Linux & macOS (Bash)"
+The build process reads the Dockerfile and creates a reusable image. This takes a moment the first time (downloading Ubuntu, installing Python, etc.). Subsequent builds are faster because Docker/Podman caches each layer.
+
+## Run the Container
+
+Start a container from the image you just built:
+
+=== "Podman (Linux/macOS)"
 
     ```bash
-    docker build -t basic-app:1.0 .
+    podman run -p 8000:8000 basic-app:1.0
     ```
 
-### Run the Container
+=== "Docker"
+
+    ```bash
+    docker run -p 8000:8000 basic-app:1.0
+    ```
 
 === "Windows (PowerShell)"
 
@@ -34,64 +56,73 @@ A simple Python web server demonstrating containerization basics.
     docker run -p 8000:8000 basic-app:1.0
     ```
 
-=== "Linux & macOS (Bash)"
+You should see:
+```
+Server running on http://localhost:8000
+```
+
+The container is now running. Your host machine has no Python installed (well, maybe it does, but the container doesn't care). The server is isolated, completely self-contained.
+
+## Test the Server
+
+Open another terminal and test it:
+
+=== "Linux/macOS (Bash)"
 
     ```bash
-    docker run -p 8000:8000 basic-app:1.0
-    ```
-
-The server will start and listen on port 8000.
-
-### Test It
-
-In another terminal:
-
-=== "Windows (PowerShell)"
-
-    ```powershell
-    # Test the main endpoint
-    Invoke-WebRequest http://localhost:8000/
-    
-    # Test the API
-    Invoke-WebRequest http://localhost:8000/api/status
-    ```
-
-=== "Linux & macOS (Bash)"
-
-    ```bash
-    # Test the main endpoint
+    # Test the root endpoint
     curl http://localhost:8000/
     
-    # Test the API
+    # Test the status API
     curl http://localhost:8000/api/status
     ```
 
-Both should return JSON responses.
+=== "Windows (PowerShell)"
 
-### Stop the Container
+    ```powershell
+    # Test the root endpoint
+    Invoke-WebRequest http://localhost:8000/
 
-Press `Ctrl+C` in the terminal where the server is running.
+    # Test the status API
+    Invoke-WebRequest http://localhost:8000/api/status
+    ```
 
-## Key Concepts
+Both endpoints return JSON. Try it—that's a containerized service running.
 
-- **Image:** The blueprint created by `docker build`
-- **Container:** The running instance created by `docker run`
-- **Port Mapping:** `-p 8000:8000` connects host port 8000 to container port 8000
-- **Isolation:** The server runs completely isolated from your host system
+## Stop the Container
 
-## Files
+Go back to the terminal where the server is running and press `Ctrl+C`. The container stops and is removed.
 
-- `Dockerfile` - Recipe for building the image
-- `app.py` - Simple Python HTTP server
-- `requirements.txt` - Python dependencies (empty in this case)
+## How It All Works
 
-## Next Steps
+1. **Dockerfile** - A recipe that says "start with Ubuntu 24.04, install Python 3.12, copy these files, run this command"
+2. **Image** - The result of building the Dockerfile. It's a snapshot of everything needed to run the app. Immutable and reusable.
+3. **Container** - When you run an image, you get a container. That's the actual running process. You can run the same image multiple times to get multiple containers.
+4. **Port mapping** `-p 8000:8000` - Says "connect port 8000 on my machine to port 8000 inside the container"
 
-Try modifying the code:
+The key insight: the container has no idea it's running inside your machine. It just sees itself as a normal Linux system with Python 3.12.
 
-1. Change the JSON responses in `app.py`
-2. Rebuild: `docker build -t basic-app:2.0 .`
-3. Run: `docker run -p 8000:8000 basic-app:2.0`
-4. Test the changes
+## Try Modifying It
 
-This demonstrates how changes to code require rebuilding the image.
+Change the responses in `app.py`:
+
+```bash
+# Edit app.py (change the JSON responses)
+nano app.py
+
+# Rebuild the image with a new version
+podman build -t basic-app:2.0 .
+
+# Run the new version
+podman run -p 8000:8000 basic-app:2.0
+```
+
+Visit `http://localhost:8000/` again. You'll see your changes.
+
+**This is the workflow:** Code → Rebuild → Run → Test. Once you understand this cycle, containerization makes sense.
+
+## Files in This Example
+
+- **Dockerfile** - Instructions for building the image (Ubuntu 24.04 + Python 3.12)
+- **app.py** - Simple HTTP server using Python's stdlib
+- **requirements.txt** - Python packages (empty here; stdlib only)

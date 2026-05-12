@@ -1,39 +1,45 @@
 # Module 1: Getting Started
 
-Install Docker or Podman and understand containerization fundamentals.
+Before you can run containerized environments, you need to install a container runtime. This module gets you set up and shows you your first container in action.
 
 ## What Is Containerization?
 
-A **container** is a lightweight, isolated package containing:
-- Your application code
-- All dependencies (libraries, runtime)
-- Configuration
+Imagine you want to run a project that needs Python 3.12, PostgreSQL, and a specific Node version. You could install all that on your machine, but then your next project needs Python 3.9 and PostgreSQL 14, and now you've got version conflicts, cleanup headaches, and a system that's hard to reproduce on a colleague's machine.
 
-Unlike virtual machines, containers share the host OS kernel, making them fast and efficient.
+**Containers solve this.** A container packages your entire environment—OS, libraries, runtime, everything—into a self-contained unit. It's like a mini-Linux computer that only exists inside your machine. When you start a container, you get a clean slate. When you stop it, it vanishes, leaving your host system completely untouched.
 
-**Key Analogy:** If a VM is like renting an apartment with its own building, a container is like renting a single room that shares utilities (the kernel) with others.
+**Why this matters:** Your host system stays clean. Your projects stay isolated. Different projects can use different versions of everything. And when you're done, there's nothing left behind.
 
-## Docker vs. Podman
+## Podman vs. Docker
 
-Both achieve the same goal with different approaches:
+Both are container runtimes that do the same job with slightly different approaches:
 
-| Feature | Docker | Podman |
+| Feature | Podman | Docker |
 |---------|--------|--------|
-| Architecture | Daemon-based (background service) | Daemon-less |
-| Root Privilege | Daemon runs as root | Can run rootless |
-| Compatibility | Industry standard | Docker-compatible |
-| Command Syntax | Same commands as Podman | Same commands as Docker |
+| Architecture | Daemon-less | Daemon-based (background service) |
+| Root Privilege | Can run rootless (recommended) | Daemon runs as root |
+| Industry Usage | Growing, modern approach | Established standard |
+| Command Syntax | Standard (both use `podman` or `docker`) | Standard (both use `podman` or `docker`) |
 
-**For this course:** Commands work identically with both. Choose one and go. Podman is slightly more modern; Docker is more industry-standard.
+**For this course:** The commands are identical. You'll see `podman` examples, but you can replace it with `docker` and everything works the same way. We start with Podman because it's simpler—no background daemon to manage—but both are equally capable.
 
 ## Installation
 
 ### Windows 11
 
+=== "Podman"
+
+    1. Download [Podman for Windows](https://podman.io/docs/installation#windows)
+    2. Run the installer and follow the prompts
+    3. Open PowerShell and verify:
+    ```powershell
+    podman --version
+    podman run hello-world
+    ```
+    Done. No daemon to manage, no background services—just podman.
+
 === "Docker"
 
-    **Option 1: Docker Desktop (Recommended)**
-    
     1. Download [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop)
     2. Run the installer and follow prompts
     3. Restart your computer
@@ -42,35 +48,33 @@ Both achieve the same goal with different approaches:
     docker --version
     docker run hello-world
     ```
-    
-    **Option 2: Podman (Daemon-less)**
-    
-    Use WSL2 or Hyper-V. See Podman section below.
+
+### Linux (Ubuntu/Debian)
 
 === "Podman"
 
-    **Install on Windows 11**
+    ```bash
+    # Install Podman
+    sudo apt-get update
+    sudo apt-get install -y podman podman-compose
     
-    1. Download [Podman for Windows](https://podman.io/docs/installation#windows)
-    2. Run installer and follow prompts
-    3. Open PowerShell and verify:
-    ```powershell
+    # Enable rootless mode (recommended—run without sudo)
+    podman system migrate
+    
+    # Verify
     podman --version
     podman run hello-world
     ```
-
-### Linux (Ubuntu/Debian)
+    You now have a daemon-less container runtime. No background service needed.
 
 === "Docker"
 
     ```bash
-    # Update package manager
-    sudo apt-get update
-    
     # Install Docker
+    sudo apt-get update
     sudo apt-get install -y docker.io docker-compose
     
-    # Add your user to docker group (non-privileged)
+    # Add your user to the docker group (lets you use docker without sudo)
     sudo usermod -aG docker $USER
     newgrp docker
     
@@ -79,42 +83,7 @@ Both achieve the same goal with different approaches:
     docker run hello-world
     ```
 
-=== "Podman"
-
-    ```bash
-    # Install Podman
-    sudo apt-get install -y podman podman-compose
-    
-    # Enable rootless mode (optional, but recommended)
-    podman system migrate
-    
-    # Verify
-    podman --version
-    podman run hello-world
-    ```
-
 ### macOS
-
-=== "Docker"
-
-    **With Homebrew (Recommended)**
-    
-    ```bash
-    # Install Docker (includes Docker Compose)
-    brew install docker
-    
-    # Start Docker daemon (use Colima, the open-source Docker runtime for Mac)
-    brew install colima
-    colima start
-    
-    # Verify
-    docker --version
-    docker run hello-world
-    ```
-    
-    **Alternative: Docker Desktop**
-    
-    Download from [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop) instead of Homebrew.
 
 === "Podman"
 
@@ -122,7 +91,7 @@ Both achieve the same goal with different approaches:
     # Install Podman
     brew install podman
     
-    # Initialize and start Podman machine
+    # Initialize and start Podman VM
     podman machine init
     podman machine start
     
@@ -131,98 +100,155 @@ Both achieve the same goal with different approaches:
     podman run hello-world
     ```
 
+=== "Docker"
+
+    **With Homebrew:**
+    
+    ```bash
+    # Install Docker CLI and Colima (the runtime)
+    brew install docker colima
+    
+    # Start the Colima runtime
+    colima start
+    
+    # Verify
+    docker --version
+    docker run hello-world
+    ```
+    
+    **Or:** Download [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop) instead.
+
 ## Your First Container
 
-Run an interactive Ubuntu container:
+Let's run your first container. We'll use Ubuntu 24.04 (the current LTS):
+
+=== "Podman"
+
+    ```bash
+    podman run -it ubuntu:24.04 bash
+    ```
+
+=== "Docker"
+
+    ```bash
+    docker run -it ubuntu:24.04 bash
+    ```
 
 === "Windows (PowerShell)"
 
     ```powershell
-    docker run -it ubuntu:22.04 bash
+    docker run -it ubuntu:24.04 bash
     ```
 
-=== "Linux & macOS (Bash)"
-
-    ```bash
-    docker run -it ubuntu:22.04 bash
-    ```
-
-Once inside, try some commands:
+You're now inside a container—a fresh, isolated Ubuntu 24.04 system. Try these commands:
 
 ```bash
-pwd                    # You're in /
-ls /                   # See the filesystem
-apt-get update         # Update package manager
-apt-get install -y curl
-curl https://example.com   # Download something
-exit                   # Leave the container
+pwd                         # You're in the root directory
+ls /                        # See the filesystem
+cat /etc/os-release         # Confirm Ubuntu 24.04
+apt-get update              # Update the package manager
+apt-get install -y curl     # Install curl
+curl https://example.com    # Download something
+exit                        # Leave the container
 ```
 
-**Key Observations:**
-- You're in a completely isolated Linux environment
-- Your host system is untouched
-- Any changes inside the container disappear when you exit
+**What just happened:**
+
+- You started a container with its own Linux filesystem
+- You installed a package (`curl`) inside it
+- Your host system is completely unchanged
+- When you exited, the container stopped and all changes disappeared
+
+That's the power of containers. Clean isolation, every time.
 
 ## Container Lifecycle
 
-Containers move through these states:
+Containers have a lifecycle. They're created, they run, they stop, and they can be removed. Here's how to manage them:
 
-```
-Create → Start → Running → Stop → Exited (can restart) → Remove
-```
+=== "Podman & Linux/macOS"
 
-Common commands (same syntax for Docker and Podman, replace `docker` with `podman` as needed):
+    ```bash
+    # Create and run a container in the background
+    podman run -d --name my-app ubuntu:24.04 sleep 3600
+    
+    # List running containers
+    podman ps
+    
+    # List all containers (including stopped ones)
+    podman ps -a
+    
+    # Execute a command in the running container
+    podman exec -it my-app bash
+    
+    # Stop the container
+    podman stop my-app
+    
+    # Remove the container
+    podman rm my-app
+    ```
+
+=== "Docker"
+
+    ```bash
+    # Create and run a container in the background
+    docker run -d --name my-app ubuntu:24.04 sleep 3600
+    
+    # List running containers
+    docker ps
+    
+    # List all containers (including stopped ones)
+    docker ps -a
+    
+    # Execute a command in the running container
+    docker exec -it my-app bash
+    
+    # Stop the container
+    docker stop my-app
+    
+    # Remove the container
+    docker rm my-app
+    ```
 
 === "Windows (PowerShell)"
 
     ```powershell
-    # Create and run a container
-    docker run -d --name my-app ubuntu sleep 3600
+    # Create and run a container in the background
+    docker run -d --name my-app ubuntu:24.04 sleep 3600
     
     # List running containers
     docker ps
     
-    # List all containers (including stopped)
+    # List all containers (including stopped ones)
     docker ps -a
     
-    # Execute a command in a running container
+    # Execute a command in the running container
     docker exec -it my-app bash
     
-    # Stop a container
+    # Stop the container
     docker stop my-app
     
-    # Remove a container
+    # Remove the container
     docker rm my-app
     ```
 
-=== "Linux & macOS (Bash)"
+**Breaking this down:**
 
-    ```bash
-    # Create and run a container
-    docker run -d --name my-app ubuntu sleep 3600
-    
-    # List running containers
-    docker ps
-    
-    # List all containers (including stopped)
-    docker ps -a
-    
-    # Execute a command in a running container
-    docker exec -it my-app bash
-    
-    # Stop a container
-    docker stop my-app
-    
-    # Remove a container
-    docker rm my-app
-    ```
+- `run -d` - Run in the background (detached mode)
+- `--name my-app` - Give the container a name so you can reference it later
+- `sleep 3600` - The container keeps running for an hour (stays alive so you can use `exec`)
+- `ps` - List containers (like `ls` for containers)
+- `exec` - Run a command inside a running container (without starting a new one)
+- `stop` - Gracefully stop the container
+- `rm` - Delete the container
 
 ## Images vs. Containers
 
-- **Image**: A template/blueprint (like a class in programming)
-- **Container**: A running instance (like an object instantiated from a class)
+This is one of the most important concepts, so let's nail it down:
 
-Think: You buy a blueprint (image), then build a house (container). Multiple houses (containers) can use the same blueprint (image).
+- **Image:** A snapshot—a complete, immutable package with an OS, libraries, and everything your app needs. It's like a blueprint or a recipe.
+- **Container:** A running instance of an image. It's what you actually execute. Think of it like an instance of a class in programming.
+
+**Concrete example:** You download the `ubuntu:24.04` image. That image is the same whether you run it once or a hundred times. Every time you run it, you get a fresh container—a new isolated environment. Multiple containers from the same image don't interfere with each other.
 
 ## What's Next?
 
@@ -235,13 +261,33 @@ In **Module 2: Fundamentals**, you'll learn:
 
 ## Practice Exercises
 
-Before moving on, try these:
+Before moving on to Module 2, complete these hands-on tasks:
 
-1. ✅ Install Docker or Podman
-2. ✅ Run `docker run hello-world`
-3. ✅ Start an interactive Ubuntu container: `docker run -it ubuntu:22.04 bash`
-4. ✅ Inside the container, run: `echo "Hello from inside the container"`
-5. ✅ Exit the container: `exit`
-6. ✅ List all containers (including the one you just exited): `docker ps -a`
+1. ✅ **Install:** Complete the installation steps above (Podman or Docker)
 
-Once you've completed these, you're ready for Module 2!
+2. ✅ **Run hello-world:** Verify your installation:
+   ```bash
+   podman run hello-world   # or: docker run hello-world
+   ```
+
+3. ✅ **Interactive session:** Start an interactive Ubuntu container:
+   ```bash
+   podman run -it ubuntu:24.04 bash
+   ```
+
+4. ✅ **Inside the container:** Run a command:
+   ```bash
+   echo "I'm running inside a container"
+   cat /etc/os-release  # Confirm it's Ubuntu 24.04
+   ```
+
+5. ✅ **Exit:** Type `exit` to leave the container
+
+6. ✅ **List containers:** See all containers (including the one you just exited):
+   ```bash
+   podman ps -a
+   ```
+
+You should see your container listed there with status "Exited". That's the entire lifecycle—run, use it, exit, it stays there until you delete it.
+
+If you get stuck or see errors, check the [Troubleshooting](../resources/troubleshooting.md) section. Once you've completed these exercises, you're ready for **Module 2: Fundamentals**.
