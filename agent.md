@@ -135,9 +135,9 @@ docs/courses/
 ├── 07-building-with-agents.md     # Module 7 (CAPSTONE - COMPLETE)
 ├── 08-troubleshooting-cleanup.md  # Module 8 (PRACTICAL - COMPLETE)
 └── deep-dives/
-    ├── databases.md               # Optional (DRAFTED)
-    ├── vcs-setup.md               # Optional (DRAFTED)
-    └── gui-in-container.md        # Optional (DRAFTED)
+    ├── databases.md               # Optional (COMPLETE)
+    ├── vcs-setup.md               # Optional (COMPLETE)
+    └── gui-in-container.md        # Optional (COMPLETE)
 
 docs/resources/
 ├── examples.md                # Links to examples
@@ -199,12 +199,15 @@ A module or example is complete when:
 - When unsure, check CLAUDE.md for project vision
 
 ## Course Completion Timeline (Suggested)
+## Course Completion Timeline (Suggested)
 
 - Modules 1-2: Foundation (complete)
-- Modules 3-4: Building & networking (in progress)
-- Modules 5-6: Agent setup + LLM integration (in progress)
-- Deep-dives: Optional (drafted)
+- Modules 3-4: Building & networking (complete)
+- Modules 5-6: Agent setup + LLM integration (complete)
+- Modules 7-8: Capstone & troubleshooting (complete)
+- Deep-dives: All three complete (databases, VCS, GUI)
 - Examples: Priority order → claude-code-agent, open-code-agent, ollama-setup
+
 
 ## Quality Standards
 

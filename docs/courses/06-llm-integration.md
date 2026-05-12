@@ -240,7 +240,7 @@ You've completed all core modules! You can now:
 - Share reproducible environments with your team
 
 Next, explore the optional **Deep-Dives**:
-- **Databases in Containers** - Persist agent results in PostgreSQL or MongoDB
+- **Databases in Containers** - Persist agent results in PostgreSQL
 - **VCS & Container Setup** - Git workflows for containerized projects
 - **GUI in Containers** - Run graphical applications in containers (X11 forwarding, browser UIs)
 
