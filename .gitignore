@@ -1,8 +1,18 @@
-# Jekyll
-_site/
-.jekyll-cache/
-.jekyll-metadata
-Gemfile.lock
+# MkDocs
+site/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
 
 # IDE
 .vscode/
@@ -14,12 +24,15 @@ Gemfile.lock
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets & Local Config
 .env
 .env.local
+.env.*.local
+temp/
 
 # Dependencies
 node_modules/
-*.gem
 
 # Logs
 *.log

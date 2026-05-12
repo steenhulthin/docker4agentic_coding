@@ -1,0 +1,44 @@
+name: Validate MkDocs Build
+
+on:
+  pull_request:
+    branches:
+      - main
+      - trunk
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Cache pip packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+      
+      - name: Install MkDocs and dependencies
+        run: |
+          pip install -U pip
+          pip install -r requirements.txt
+      
+      - name: Build and validate MkDocs
+        run: |
+          mkdocs build --strict
+      
+      - name: Check build artifacts
+        run: |
+          echo "Checking site structure..."
+          test -d site || (echo "❌ Build failed: site/ directory not created" && exit 1)
+          test -f site/index.html || (echo "❌ Build failed: index.html not found" && exit 1)
+          echo "✓ Build validation passed"
+          echo "Generated $(find site -type f | wc -l) files"

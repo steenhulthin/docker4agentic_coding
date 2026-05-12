@@ -30,7 +30,6 @@ markdown_extensions:
 
 plugins:
   - search
-  - minify
 
 nav:
   - Home: index.md

@@ -13,8 +13,8 @@ A practical course on containerizing AI agent harnesses (Claude Code, Open Code)
 ### Build and Serve the Course Locally
 
 ```bash
-# Install MkDocs
-pip install mkdocs mkdocs-material
+# Install dependencies from requirements.txt
+pip install -r requirements.txt
 
 # Serve locally
 mkdocs serve
@@ -25,6 +25,10 @@ mkdocs serve
 ### Build Static HTML
 
 ```bash
+# Install dependencies (if not already done)
+pip install -r requirements.txt
+
+# Build the static site
 mkdocs build
 
 # Output in: site/
@@ -137,26 +141,50 @@ See `human_qc.md` for comprehensive QC verification steps.
 
 ## Deployment
 
-The static HTML site can be deployed anywhere:
+### Automated Deployment (GitHub Actions)
 
-### GitHub Pages
+GitHub Actions workflows automatically build and deploy:
 
+- **`mkdocs-build.yml`** - Builds on push to `main`/`trunk`, deploys to GitHub Pages (main branch only)
+- **`validate-build.yml`** - Validates MkDocs build on pull requests
+
+**Setup:**
+
+1. Push this repo to GitHub
+2. Go to **Settings → Pages**
+3. Set source to **Deploy from a branch**
+4. Select branch: **gh-pages**
+5. The workflow will automatically create the `gh-pages` branch and deploy
+
+**Customization:**
+
+To use a custom domain, edit `.github/workflows/mkdocs-build.yml`:
+```yaml
+cname: your-custom-domain.com
+```
+
+Then configure your DNS records to point to GitHub Pages.
+
+### Manual Deployment
+
+**GitHub Pages (manual):**
 ```bash
+pip install -r requirements.txt
 mkdocs gh-deploy
 ```
 
-### Any Static Host
-
-Copy the `site/` directory to any web server.
-
-### Local Serving
-
+**Any Static Host:**
 ```bash
-# Python 3
+pip install -r requirements.txt
+mkdocs build
+# Copy site/ directory to your web server
+```
+
+**Local Development Server:**
+```bash
 cd site
 python -m http.server 8000
-
-# Or any other static server
+# Visit http://localhost:8000
 ```
 
 ## Contributing
