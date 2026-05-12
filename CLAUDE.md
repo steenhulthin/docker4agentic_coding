@@ -1,68 +1,138 @@
 # docker4agentic_coding
 
-**Project Goal:** Build a comprehensive GitHub Pages course site teaching Docker and Podman for isolated development environments that don't affect the host system.
+**Project Goal:** Build a practical course teaching IT-savvy developers to containerize AI agent harnesses (Claude Code, Open Code) with cloud or local LLM backends in Docker/Podman environments.
 
-## Project Overview
+## Course Vision
 
-This project produces an educational website hosted on GitHub Pages that teaches developers how to use Docker and Podman to create isolated, reproducible development environments. The course emphasizes containerization as a way to keep the host machine clean and prevent dependency conflicts.
+Students will learn to create isolated, reproducible containerized environments that:
+- Run an AI agent harness (Claude Code, Open Code, etc.) inside the container
+- Connect to cloud LLMs (via API) or local models (Ollama in a separate container)
+- Optionally leverage NVIDIA GPU hardware for local models
+- Keep the host system completely clean and unaffected
 
-## Key Objectives
+**Target Student:** Terminal-comfortable, IT-savvy, zero Docker/Podman experience  
+**Delivery:** Static HTML site (MkDocs) for easy offline access and portability
 
-- Create engaging, practical course content on Docker/Podman fundamentals
-- Provide hands-on examples and exercises
-- Build a clean, navigable GitHub Pages site
-- Cover both Docker and Podman with emphasis on their differences and use cases
-- Include real-world workflows and best practices
+## Course Structure
+
+### Core Modules (6 modules, ~60-90 minutes total)
+1. **Getting Started** - Installation, key concepts, your first container
+2. **Docker/Podman Fundamentals** - Images, containers, Dockerfiles, layers
+3. **Containerizing Applications** - Building custom images, best practices
+4. **Multi-Container Networking** - Docker Compose, container communication, volumes
+5. **Agent Harness Setup** - Running Claude Code or Open Code in a container
+6. **LLM Integration** - Cloud APIs and local Ollama setup with optional GPU
+
+### Optional Deep-Dives
+- **Databases in Containers** - PostgreSQL, MongoDB examples with persistence
+- **VCS & Container Setup** - Git workflows for container configuration
+- (Future: CI/CD, production patterns, etc.)
+
+## OS & Environment Assumptions
+
+**Callout Order:** Windows → Linux → Mac (Linux/Mac combined where possible)
+
+- **Windows:** Windows 11 + PowerShell (or WSL2 when unavoidable)
+- **Linux:** Ubuntu/Debian-like + Bash
+- **Mac:** macOS + Bash (or compatible shell)
+- **Preference:** Non-privileged commands where possible
+- **Student:** Comfortable with terminal/command line
+
+## Technical Stack
+
+- **Static Site Generator:** MkDocs with Material theme
+- **Content Format:** Markdown with YAML frontmatter
+- **Container Runtime:** Docker or Podman (taught interchangeably)
+- **GPU Support:** NVIDIA (integrated throughout, both with/without)
+- **Agent Harnesses:** Primary focus on Claude Code, detailed coverage of Open Code
+- **Local LLM:** Ollama in separate container (networking example)
+
+## Architecture Pattern
+
+```
+Host Machine
+├── Container: Agent Harness (Claude Code / Open Code)
+│   ├── Project workspace
+│   ├── Agent runtime
+│   └── Development tools
+├── Container: Ollama (optional, for local LLM)
+│   └── Local model (e.g., llama2, mistral)
+└── (Databases, other services as needed in separate containers)
+
+Networking: Containers communicate via Docker/Podman networks
+GPU: --gpus all flag integrated in examples (with CPU-only alternatives)
+```
 
 ## Project Structure
 
 ```
 .
-├── docs/                 # GitHub Pages source (Jekyll-based)
-│   ├── _config.yml
-│   ├── index.md
+├── docs/                          # MkDocs source (builds to static HTML)
+│   ├── mkdocs.yml                 # MkDocs configuration
+│   ├── index.md                   # Home page
 │   ├── assets/
-│   ├── _layouts/
+│   │   ├── images/                # Screenshots, diagrams
+│   │   └── examples/              # Example files, Dockerfiles
 │   └── courses/
-│       ├── 01-getting-started/
-│       ├── 02-docker-basics/
-│       ├── 03-containers-and-images/
-│       ├── 04-networking-and-volumes/
-│       └── 05-podman-and-docker-compare/
-├── examples/             # Practical code examples
-│   ├── basic-app/
-│   ├── multi-container/
-│   └── development-workflows/
-├── README.md
-├── CLAUDE.md
-└── agent.md
+│       ├── 01-getting-started.md
+│       ├── 02-fundamentals.md
+│       ├── 03-custom-images.md
+│       ├── 04-networking.md
+│       ├── 05-agent-setup.md
+│       ├── 06-llm-integration.md
+│       └── deep-dives/
+│           ├── databases.md
+│           └── vcs-setup.md
+├── examples/                      # Runnable examples
+│   ├── basic-container/
+│   ├── claude-code-agent/
+│   ├── open-code-agent/
+│   ├── ollama-setup/
+│   └── database-example/
+├── site/                          # Generated static HTML (build output)
+├── CLAUDE.md                      # This file
+├── agent.md                       # Agent coordination guide
+├── human_qc.md                    # Human QC verification steps
+└── README.md                      # Quick start & setup
 ```
 
-## Tech Stack
+## Key Content Principles
 
-- **Static Site Generator:** Jekyll (GitHub Pages native)
-- **Markup:** Markdown + YAML frontmatter
-- **Hosting:** GitHub Pages
-- **Topics:** Docker, Podman, containerization, development workflows
+1. **Concise & Practical** - No fluff, each section ~5-10 min read
+2. **OS-Aware** - All commands shown for Windows/Linux/Mac with minimal divergence
+3. **GPU-Aware** - Examples show both `--gpus all` and CPU-only variants
+4. **Hands-On** - Every concept paired with a runnable example
+5. **Agent-Focused** - End goal is containerized AI agent environment, not generic Docker knowledge
+6. **Non-Privileged** - Avoid `sudo` / `admin` elevation where possible
 
-## Content Areas
+## Build & Deployment
 
-1. **Getting Started** - Installing Docker/Podman, basic concepts
-2. **Docker Basics** - Images, containers, Dockerfile
-3. **Containers & Images** - Building, pulling, pushing, managing
-4. **Networking & Volumes** - Data persistence, multi-container networks
-5. **Podman & Comparison** - Podman specifics, Docker vs Podman trade-offs
-6. **Real-world Workflows** - Common patterns, CI/CD, local development
+```bash
+# Local development
+pip install mkdocs mkdocs-material
+mkdocs serve
 
-## Development Workflow
+# Build static site
+mkdocs build
+# Output: site/ directory with static HTML
 
-1. Content is written in Markdown files in the `docs/courses/` directory
-2. Jekyll processes them into a static site
-3. GitHub Pages automatically publishes from the `docs/` directory
-4. Examples are kept in a separate `examples/` directory for clarity
+# Deploy
+# Push site/ to GitHub Pages or serve as static files
+```
 
-## Configuration Notes
+## Definition of Done (per module)
 
-- Site uses Jekyll theme (recommend minimal, minimal-mistakes, or slate for clarity)
-- No external dependencies beyond Jekyll
-- Course modules can be worked on independently
+- [ ] Content written in Markdown with OS callouts
+- [ ] All commands tested on Windows/Linux/Mac
+- [ ] Example code works and is linked from module
+- [ ] MkDocs builds without warnings
+- [ ] Cross-references validated
+- [ ] Human QC checklist completed (if applicable)
+- [ ] PR approved and merged
+
+## Dependencies
+
+- Python 3.8+ (for MkDocs)
+- Docker or Podman (subject matter)
+- Text editor (for course development)
+- No external build servers needed

@@ -1,89 +1,167 @@
-# Docker & Podman for Agentic Coding
+# Docker & Podman for Agent Harnesses
 
-A comprehensive GitHub Pages course teaching Docker and Podman for isolated development environments.
+A practical course on containerizing AI agent harnesses (Claude Code, Open Code) with Docker or Podman, connecting them to cloud LLMs or local models like Ollama.
 
 ## Quick Start
 
-### Build and Serve the Site Locally
+### Prerequisites
+
+- Python 3.8+ (for MkDocs)
+- Docker or Podman installed
+- Terminal/command line comfort
+
+### Build and Serve the Course Locally
 
 ```bash
-cd docs
-bundle install  # Install Jekyll dependencies
-bundle exec jekyll serve
+# Install MkDocs
+pip install mkdocs mkdocs-material
+
+# Serve locally
+mkdocs serve
+
+# Site will be at: http://localhost:8000
 ```
 
-The site will be available at `http://localhost:4000/docker4agentic_coding`
+### Build Static HTML
 
-### Project Structure
+```bash
+mkdocs build
+
+# Output in: site/
+# These are static HTML files ready to serve anywhere
+```
+
+## Course Structure
+
+### Core Modules (6 modules, ~60-90 minutes)
+
+1. **Getting Started** - Installation and your first container
+2. **Fundamentals** - Images, layers, registries
+3. **Custom Images** - Writing Dockerfiles
+4. **Networking** - Docker Compose and multi-container setup
+5. **Agent Setup** - Containerizing Claude Code or Open Code
+6. **LLM Integration** - Cloud APIs and local Ollama with optional GPU
+
+### Optional Deep-Dives
+
+- **Databases in Containers** - PostgreSQL, MongoDB examples
+- **VCS & Container Setup** - Git workflows for reproducible environments
+
+### Resources
+
+- **Examples** - Working code for all modules
+- **FAQ** - Common questions
+- **Troubleshooting** - Solutions for common issues
+
+## Project Structure
 
 ```
 .
-├── docs/                 # GitHub Pages source (Jekyll)
-│   ├── _config.yml       # Jekyll configuration
-│   ├── index.md          # Home page
-│   ├── assets/           # CSS, images, etc.
-│   ├── _layouts/         # HTML templates
-│   ├── _includes/        # Reusable HTML fragments
-│   ├── courses/          # Course modules (Markdown)
-│   ├── Gemfile           # Ruby dependencies
-│   └── Gemfile.lock      # Locked dependency versions
-├── examples/             # Practical code examples
-│   ├── basic-app/        # Example application
-│   ├── multi-container/  # Docker Compose examples
-│   └── development-workflows/
-├── CLAUDE.md             # Project documentation for agents
-├── agent.md              # Agent coordination guide
-└── README.md
+├── docs/                          # MkDocs source
+│   ├── mkdocs.yml                 # Configuration
+│   ├── index.md                   # Home page
+│   ├── courses/                   # Course modules
+│   │   ├── 01-getting-started.md
+│   │   ├── 02-fundamentals.md
+│   │   ├── 03-custom-images.md
+│   │   ├── 04-networking.md
+│   │   ├── 05-agent-setup.md
+│   │   ├── 06-llm-integration.md
+│   │   └── deep-dives/
+│   ├── resources/                 # Additional pages
+│   ├── assets/                    # Images, examples
+│   └── ...
+├── examples/                      # Runnable example code
+│   ├── basic-container/
+│   ├── claude-code-agent/
+│   ├── open-code-agent/
+│   ├── ollama-setup/
+│   └── database-example/
+├── site/                          # Generated static HTML (build output)
+├── CLAUDE.md                      # Project documentation
+├── agent.md                       # Agent coordination
+├── human_qc.md                    # QC verification checklist
+└── README.md                      # This file
 ```
 
-## Course Modules
+## Key Features
 
-1. **Module 1: Getting Started** - Installation and basic concepts
-2. **Module 2: Docker Basics** - Images, containers, Dockerfiles (in progress)
-3. **Module 3: Containers & Images** - Advanced image building (in progress)
-4. **Module 4: Networking & Volumes** - Data persistence and networks (in progress)
-5. **Module 5: Podman & Comparison** - Podman specifics (in progress)
-6. **Module 6: Real-world Workflows** - Practical patterns (in progress)
+✅ **OS-Aware** - Commands for Windows 11, Linux (Ubuntu/Debian), macOS  
+✅ **GPU-Ready** - NVIDIA GPU support integrated throughout  
+✅ **Concise** - 5-10 minute modules, no fluff  
+✅ **Practical** - Every concept paired with hands-on examples  
+✅ **Agent-Focused** - End goal is a working containerized agent harness  
+✅ **Non-Privileged** - Avoids `sudo`/admin escalation where possible  
+
+## Target Audience
+
+- IT professionals with terminal experience
+- Developers new to Docker/Podman
+- Anyone wanting to containerize AI agent environments
+- Teams coordinating development environments
+
+## Content Principles
+
+1. **Concise** - Each section is 5-10 minute reads
+2. **OS-Specific** - All commands shown for Windows → Linux → Mac
+3. **GPU-Aware** - Examples show both GPU and CPU-only variants
+4. **Hands-On** - Every concept paired with a working example
+5. **Agent-Focused** - Content aimed at containerizing AI agent harnesses
+6. **Non-Privileged** - Avoids `sudo`/admin elevation where possible
 
 ## Development Workflow
 
 ### Adding Course Content
 
-1. Create a new Markdown file in `docs/courses/`
-2. Add YAML frontmatter (see `01-getting-started.md` for example)
-3. Write content in Markdown with code examples
-4. Build and test locally: `bundle exec jekyll serve`
-5. Commit and push to `trunk` branch
-6. Create PR to `main` for review
+1. Create Markdown file in `docs/courses/`
+2. Add YAML frontmatter (see module examples)
+3. Write content with OS callouts
+4. Test examples locally
+5. Update `mkdocs.yml` if new module
+6. Run `mkdocs build` to verify
+7. Create PR for review
 
-### Adding Examples
+### Review Checklist
 
-1. Create example code in `examples/` directory
-2. Test the Docker/Podman commands locally
-3. Add README.md in the example directory explaining it
-4. Link to examples from course modules
-5. Commit and push
+See `human_qc.md` for comprehensive QC verification steps.
 
 ## Technologies
 
-- **Jekyll** - Static site generator (GitHub Pages native)
-- **Markdown** - Course content format
-- **Minima** - Clean Jekyll theme
-- **Docker/Podman** - Containerization tools (subject matter)
+- **Site Generator:** MkDocs with Material theme
+- **Content:** Markdown
+- **Container Runtime:** Docker or Podman (taught interchangeably)
+- **GPU Support:** NVIDIA CUDA (integrated, optional)
+- **Agent Harnesses:** Claude Code (primary), Open Code (detailed)
+- **Local LLM:** Ollama
+- **Databases:** PostgreSQL, MongoDB (optional deep-dives)
 
 ## Deployment
 
-The site is automatically deployed to GitHub Pages when changes are pushed to the `main` branch.
+The static HTML site can be deployed anywhere:
 
-**Current Site:** https://steenhulthin.github.io/docker4agentic_coding
+### GitHub Pages
+
+```bash
+mkdocs gh-deploy
+```
+
+### Any Static Host
+
+Copy the `site/` directory to any web server.
+
+### Local Serving
+
+```bash
+# Python 3
+cd site
+python -m http.server 8000
+
+# Or any other static server
+```
 
 ## Contributing
 
-This project uses agent coordination for collaborative development. See `agent.md` for guidelines on:
-- Content agent responsibilities
-- Technical validation
-- Review processes
-- Branch strategy
+This project welcomes contributions! See `agent.md` for collaboration guidelines.
 
 ## License
 
@@ -91,5 +169,6 @@ This course material is provided as-is for educational purposes.
 
 ---
 
-**Status:** In development - Module 1 complete, Modules 2-6 in progress  
-**Last Updated:** May 2026
+**Status:** In active development  
+**Latest:** All 6 core modules drafted, examples pending  
+**Feedback:** Issues and suggestions welcome on GitHub

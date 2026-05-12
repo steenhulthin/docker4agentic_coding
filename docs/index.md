@@ -1,52 +1,86 @@
----
-layout: home
-title: Docker & Podman for Isolated Development
----
+# Docker & Podman for Agent Harnesses
 
-# Docker & Podman for Isolated Development
+Learn to containerize AI agent harnesses (Claude Code, Open Code) with Docker or Podman, connecting them to cloud LLMs or local models like Ollama.
 
-Welcome to a comprehensive course on using Docker and Podman to create clean, isolated development environments that don't affect your host system.
+## What You'll Build
 
-## Why This Course?
+By the end of this course, you'll have:
 
-Modern development often involves juggling multiple tools, languages, and versions. Installing everything directly on your machine can lead to:
+- A containerized agent harness environment
+- Claude Code or Open Code running inside a container
+- Connection to a cloud LLM (e.g., OpenAI API) OR a local model (Ollama)
+- Optional GPU support for faster local inference
+- A clean host system (no installation clutter)
+
+## Why Containerization?
+
+Traditional development environments lead to:
 - **Dependency conflicts** between projects
-- **System clutter** that's hard to clean up
-- **Version mismatches** across team members
-- **Production/development parity issues**
+- **System clutter** from multiple tool versions
+- **Team inconsistency** (works on my machine...)
+- **Host pollution** that's hard to clean up
 
-Containerization solves all of these problems by isolating your entire development environment.
-
-## What You'll Learn
-
-This course teaches you:
-- **Docker fundamentals** - images, containers, and containerization
-- **Building applications** - Dockerfiles, multi-stage builds, best practices
-- **Container networks** - communication between containers
-- **Volumes and persistence** - managing data in containers
-- **Podman** - Docker-compatible containerization without a daemon
-- **Real-world workflows** - local development, CI/CD, and deployment patterns
-
-## Course Modules
-
-{% for course in site.courses %}
-- [**{{ course.title }}**]({{ course.url }}) - {{ course.description }}
-{% endfor %}
+Containerization solves all of these by isolating your entire environment inside a container.
 
 ## Who Is This For?
 
-- **Developers** who want to keep their system clean
-- **DevOps engineers** who need to understand containerization
-- **Teams** coordinating across different machines
-- **Anyone** interested in reproducible environments
+- **Developers** comfortable with the terminal/command line
+- **IT professionals** with no Docker/Podman experience
+- **Anyone** interested in reproducible, isolated environments
+- **AI/ML engineers** wanting to containerize agent environments
+
+## Course Overview
+
+### Core Modules (6 modules, ~60-90 minutes)
+
+1. **Getting Started** - Installation and your first container
+2. **Fundamentals** - Images, containers, and how they work
+3. **Custom Images** - Building Dockerfiles for your applications
+4. **Networking** - Containers talking to each other, Docker Compose
+5. **Agent Setup** - Running Claude Code or Open Code in a container
+6. **LLM Integration** - Cloud APIs and local Ollama with optional GPU
+
+### Optional Deep-Dives
+
+- **Databases in Containers** - Persist data with PostgreSQL, MongoDB
+- **VCS & Container Setup** - Git workflows for container configuration
 
 ## Getting Started
 
-Start with **Module 1: Getting Started** and work through the modules in order. Each module includes hands-on examples you can run locally.
+Start with **Module 1: Getting Started** and work through the modules in order. Each module includes:
+- Clear explanations (5-10 minute reads)
+- OS-specific callouts (Windows → Linux → Mac)
+- Hands-on examples
+- Links to runnable code
 
-All examples require Docker or Podman installed. See Module 1 for installation instructions.
+All examples work on **Windows 11**, **Ubuntu/Debian Linux**, and **macOS** (both Intel and Apple Silicon).
+
+## Prerequisites
+
+- Basic terminal/command line knowledge (you should be comfortable with typing `ls`, `cd`, etc.)
+- Computer with 8GB+ RAM (4GB minimum, but tight)
+- Docker or Podman installed (Module 1 covers this)
+- Text editor (VS Code, Sublime, etc.)
+
+## Key Features
+
+✅ **Terminal-First** - Designed for command-line comfort  
+✅ **OS-Aware** - All commands shown for Windows, Linux, and Mac  
+✅ **GPU-Ready** - Examples include optional NVIDIA GPU support  
+✅ **Agent-Focused** - End goal is a working containerized agent harness  
+✅ **Non-Privileged** - Avoids `sudo`/admin elevation where possible  
+
+## Quick Links
+
+- [Module 1: Getting Started](courses/01-getting-started.md)
+- [Examples](resources/examples.md)
+- [FAQ](resources/faq.md)
+- [Troubleshooting](resources/troubleshooting.md)
 
 ---
 
-**Last Updated:** May 2026  
-**Repository:** [docker4agentic_coding](https://github.com/steenhulthin/docker4agentic_coding)
+**Ready?** → Start with [Module 1: Getting Started](courses/01-getting-started.md)
+
+**Questions?** → Check [FAQ](resources/faq.md) or [Troubleshooting](resources/troubleshooting.md)
+
+**Feedback?** → This course is in active development. Issues and feedback are welcome!
