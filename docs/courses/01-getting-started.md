@@ -122,6 +122,22 @@ Both are container runtimes that do the same job with slightly different approac
 
 Let's run your first container. We'll use Ubuntu 24.04 (the current LTS):
 
+### Windows 11
+
+=== "Podman"
+
+    ```powershell
+    podman run -it ubuntu:24.04 bash
+    ```
+
+=== "Docker"
+
+    ```powershell
+    docker run -it ubuntu:24.04 bash
+    ```
+
+### Linux & macOS
+
 === "Podman"
 
     ```bash
@@ -131,12 +147,6 @@ Let's run your first container. We'll use Ubuntu 24.04 (the current LTS):
 === "Docker"
 
     ```bash
-    docker run -it ubuntu:24.04 bash
-    ```
-
-=== "Windows (PowerShell)"
-
-    ```powershell
     docker run -it ubuntu:24.04 bash
     ```
 
@@ -165,7 +175,55 @@ That's the power of containers. Clean isolation, every time.
 
 Containers have a lifecycle. They're created, they run, they stop, and they can be removed. Here's how to manage them:
 
-=== "Podman & Linux/macOS"
+### Windows 11
+
+=== "Podman"
+
+    ```powershell
+    # Create and run a container in the background
+    podman run -d --name my-app ubuntu:24.04 sleep 3600
+    
+    # List running containers
+    podman ps
+    
+    # List all containers (including stopped ones)
+    podman ps -a
+    
+    # Execute a command in the running container
+    podman exec -it my-app bash
+    
+    # Stop the container
+    podman stop my-app
+    
+    # Remove the container
+    podman rm my-app
+    ```
+
+=== "Docker"
+
+    ```powershell
+    # Create and run a container in the background
+    docker run -d --name my-app ubuntu:24.04 sleep 3600
+    
+    # List running containers
+    docker ps
+    
+    # List all containers (including stopped ones)
+    docker ps -a
+    
+    # Execute a command in the running container
+    docker exec -it my-app bash
+    
+    # Stop the container
+    docker stop my-app
+    
+    # Remove the container
+    docker rm my-app
+    ```
+
+### Linux & macOS
+
+=== "Podman"
 
     ```bash
     # Create and run a container in the background
@@ -190,28 +248,6 @@ Containers have a lifecycle. They're created, they run, they stop, and they can 
 === "Docker"
 
     ```bash
-    # Create and run a container in the background
-    docker run -d --name my-app ubuntu:24.04 sleep 3600
-    
-    # List running containers
-    docker ps
-    
-    # List all containers (including stopped ones)
-    docker ps -a
-    
-    # Execute a command in the running container
-    docker exec -it my-app bash
-    
-    # Stop the container
-    docker stop my-app
-    
-    # Remove the container
-    docker rm my-app
-    ```
-
-=== "Windows (PowerShell)"
-
-    ```powershell
     # Create and run a container in the background
     docker run -d --name my-app ubuntu:24.04 sleep 3600
     
