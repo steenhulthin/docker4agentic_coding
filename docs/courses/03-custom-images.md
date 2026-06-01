@@ -29,30 +29,6 @@ The order matters because of layer caching. You'll see why in a moment.
 
 Once you've written a Dockerfile, you build it:
 
-### Windows 11
-
-=== "Podman"
-
-    ```powershell
-    # Build the image and tag it 'my-app:1.0'
-    podman build -t my-app:1.0 .
-    
-    # Run the image
-    podman run my-app:1.0
-    ```
-
-=== "Docker"
-
-    ```powershell
-    # Build the image and tag it 'my-app:1.0'
-    docker build -t my-app:1.0 .
-    
-    # Run the image
-    docker run my-app:1.0
-    ```
-
-### Linux & macOS
-
 === "Podman"
 
     ```bash
@@ -72,6 +48,8 @@ Once you've written a Dockerfile, you build it:
     # Run the image
     docker run my-app:1.0
     ```
+
+**Note:** On Windows, use `powershell`—the commands are identical.
 
 The `-t` flag tags your image (gives it a name and version). The `.` at the end means "look for Dockerfile in the current directory."
 

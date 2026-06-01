@@ -15,7 +15,7 @@ Images are constructed in **layers**, each one stacking on top of the previous. 
 - Changing line 5 only rebuilds layers 5 onward
 - Smaller, focused layers = faster builds
 
-Here's what a typical image looks like internally:
+Here's what a typical image looks like internally (this is the content of a **Dockerfile**—a plain text recipe that you write and save on your host machine, then pass to Podman/Docker to build):
 
 ```dockerfile
 FROM ubuntu:24.04              # Layer 1: Base OS (everything starts here)
@@ -25,55 +25,29 @@ COPY app.py /app/              # Layer 4: Copy your code
 CMD ["python3.12", "app.py"]   # Layer 5: Default command to run
 ```
 
+You create this file on your **host** machine, then run `podman build -t my-image .` to execute it. Podman/Docker process each line and create a layer. This is covered in detail in **Module 3: Custom Images**.
+
 **Why layers matter:** If you rebuild and only change line 4 (your code), Podman/Docker skip rebuilding layers 1-3. This is why rebuilds are usually fast.
 
 ## Registries: Where Images Live
 
-Images are stored in **registries**—think of them as package repositories. Docker Hub is the default and free. When you run `podman run ubuntu:24.04`, it automatically downloads the `ubuntu:24.04` image from Docker Hub if you don't have it locally.
+Images are stored in **registries**—think of them as package repositories. [Docker Hub](https://hub.docker.com) is the default and free. When you run `podman run ubuntu:24.04`, it automatically downloads the `ubuntu:24.04` image from Docker Hub if you don't have it locally.
 
 You can search, download (pull), and see what you have locally:
 
-### Windows 11
-
-=== "Podman"
-
-    ```powershell
-    # Search Docker Hub for images
-    podman search ubuntu
-    
-    # Download (pull) an image
-    podman pull python:3.12-slim
-    
-    # List images you have locally
-    podman images
-    ```
-
-=== "Docker"
-
-    ```powershell
-    # Search Docker Hub for images
-    docker search ubuntu
-    
-    # Download (pull) an image
-    docker pull python:3.12-slim
-    
-    # List images you have locally
-    docker images
-    ```
-
-### Linux & macOS
-
 === "Podman"
 
     ```bash
-    # Search Docker Hub for images
-    podman search ubuntu
-    
-    # Download (pull) an image
+    # Download (pull) an image from Docker Hub
     podman pull python:3.12-slim
     
     # List images you have locally
     podman images
+    
+    # Search Docker Hub (using the website or podman search)
+    # Note: podman search may have configuration issues on some systems.
+    # Reliable alternative: visit https://hub.docker.com and search there
+    podman search ubuntu  # May fail; see note below
     ```
 
 === "Docker"
@@ -88,6 +62,13 @@ You can search, download (pull), and see what you have locally:
     # List images you have locally
     docker images
     ```
+
+**Note on `podman search`:** On some systems, especially Podman on Linux, `podman search` may fail with an error like:
+```
+Error: short-name "nginx" did not resolve to an alias and no unqualified-search registries are defined
+```
+
+This is a Podman configuration issue. **Reliable alternative:** Visit [Docker Hub](https://hub.docker.com) directly in your browser to search for and inspect images. You can see tags, documentation, and which image version you want before pulling it.
 
 ### Understanding Image Tags
 
@@ -108,36 +89,6 @@ When you run a container, here's what happens behind the scenes:
 3. It creates a new container instance
 4. It runs the command you specified
 
-### Windows 11
-
-=== "Podman"
-
-    ```powershell
-    # Run a command and exit
-    podman run python:3.12-slim python -c "print('Hello from Python 3.12')"
-    
-    # Run interactively (you get a shell)
-    podman run -it ubuntu:24.04 bash
-    
-    # Run in the background
-    podman run -d --name web-server nginx
-    ```
-
-=== "Docker"
-
-    ```powershell
-    # Run a command and exit
-    docker run python:3.12-slim python -c "print('Hello from Python 3.12')"
-    
-    # Run interactively (you get a shell)
-    docker run -it ubuntu:24.04 bash
-    
-    # Run in the background
-    docker run -d --name web-server nginx
-    ```
-
-### Linux & macOS
-
 === "Podman"
 
     ```bash
@@ -163,6 +114,8 @@ When you run a container, here's what happens behind the scenes:
     # Run in the background
     docker run -d --name web-server nginx
     ```
+    
+    **Note:** On Windows, use `powershell`—the commands are identical.
 
 ## Common Flags You'll Use
 

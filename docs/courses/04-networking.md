@@ -36,42 +36,6 @@ This defines two services: a Python web server and a PostgreSQL database. When y
 
 ## Running Docker Compose
 
-### Windows 11
-
-=== "Podman"
-
-    ```powershell
-    # Start all services in the background
-    podman-compose up -d
-    
-    # View logs from all services
-    podman-compose logs -f
-    
-    # Stop all services
-    podman-compose down
-    
-    # Stop and remove volumes (careful—deletes data!)
-    podman-compose down -v
-    ```
-
-=== "Docker"
-
-    ```powershell
-    # Start all services in the background
-    docker-compose up -d
-    
-    # View logs from all services
-    docker-compose logs -f
-    
-    # Stop all services
-    docker-compose down
-    
-    # Stop and remove volumes (careful—deletes data!)
-    docker-compose down -v
-    ```
-
-### Linux & macOS
-
 === "Podman"
 
     ```bash
@@ -103,6 +67,8 @@ This defines two services: a Python web server and a PostgreSQL database. When y
     # Stop and remove volumes (careful—deletes data!)
     docker-compose down -v
     ```
+
+**Note:** On Windows, use `powershell`—the commands are identical.
 
 ## Networking: Containers Talking to Each Other
 

@@ -6,7 +6,7 @@ Before you can run containerized environments, you need to install a container r
 
 Imagine you want to run a project that needs Python 3.12, PostgreSQL, and a specific Node version. You could install all that on your machine, but then your next project needs Python 3.9 and PostgreSQL 14, and now you've got version conflicts, cleanup headaches, and a system that's hard to reproduce on a colleague's machine.
 
-**Containers solve this.** A container packages your entire environment—OS, libraries, runtime, everything—into a self-contained unit. It's like a mini-Linux computer that only exists inside your machine. When you start a container, you get a clean slate. When you stop it, it vanishes, leaving your host system completely untouched.
+**Containers solve this.** A container packages your entire environment—OS, libraries, runtime, everything—into a self-contained unit. It's like a mini-Linux computer that only exists inside your machine (your **host**—the computer you're reading this on). When you start a container, you get a clean slate. When you stop it, it vanishes, leaving your host system completely untouched.
 
 **Why this matters:** Your host system stays clean. Your projects stay isolated. Different projects can use different versions of everything. And when you're done, there's nothing left behind.
 
@@ -22,6 +22,22 @@ Both are container runtimes that do the same job with slightly different approac
 | Command Syntax | Standard (both use `podman` or `docker`) | Standard (both use `podman` or `docker`) |
 
 **For this course:** The commands are identical. You'll see `podman` examples, but you can replace it with `docker` and everything works the same way. We start with Podman because it's simpler—no background daemon to manage—but both are equally capable.
+
+### Common Questions Answered
+
+**Q: Where do container images come from? Where is the "repository"?**  
+A: Images are stored in **registries**. The default is [Docker Hub](https://hub.docker.com), which is free. When you run `podman run ubuntu:24.04`, Podman automatically downloads the `ubuntu` image from Docker Hub and runs it. You can search Docker Hub's website or (see Module 2 for `podman search` alternatives).
+
+**Q: Where is the configuration file for Podman/Docker? What are the important settings?**
+
+- **Podman (Linux):** `/etc/containers/registries.conf` and `~/.config/containers/registries.conf`
+- **Podman (macOS):** `~/.config/containers/registries.conf`
+- **Docker:** `~/.docker/config.json`
+
+Most defaults work out of the box. If you encounter registry issues (e.g., "short-name did not resolve"), this is where configuration lives. See Module 2 for details.
+
+**Q: If I install both Docker and Podman, which `run` command executes?**  
+A: Whichever one is in your `PATH` first (and the one you type). If you run `podman run`, it uses Podman. If you run `docker run`, it uses Docker. They're separate commands. You can have both installed without conflict—just use the one you want. For this course, we recommend sticking with one (Podman for simplicity, Docker if your team standardizes on it).
 
 ## Installation
 
@@ -122,22 +138,6 @@ Both are container runtimes that do the same job with slightly different approac
 
 Let's run your first container. We'll use Ubuntu 24.04 (the current LTS):
 
-### Windows 11
-
-=== "Podman"
-
-    ```powershell
-    podman run -it ubuntu:24.04 bash
-    ```
-
-=== "Docker"
-
-    ```powershell
-    docker run -it ubuntu:24.04 bash
-    ```
-
-### Linux & macOS
-
 === "Podman"
 
     ```bash
@@ -149,6 +149,8 @@ Let's run your first container. We'll use Ubuntu 24.04 (the current LTS):
     ```bash
     docker run -it ubuntu:24.04 bash
     ```
+    
+    **Note:** On Windows, use `powershell` instead of `bash`—the command itself is identical.
 
 You're now inside a container—a fresh, isolated Ubuntu 24.04 system. Try these commands:
 
@@ -175,53 +177,12 @@ That's the power of containers. Clean isolation, every time.
 
 Containers have a lifecycle. They're created, they run, they stop, and they can be removed. Here's how to manage them:
 
-### Windows 11
+### Key Concepts: `run` vs. `start`
 
-=== "Podman"
+- **`podman run`** (or `docker run`) - **Downloads the image (if needed) and starts a new container**. Use this the first time.
+- **`podman start`** - **Starts an existing, stopped container**. The container already exists; you're just restarting it.
 
-    ```powershell
-    # Create and run a container in the background
-    podman run -d --name my-app ubuntu:24.04 sleep 3600
-    
-    # List running containers
-    podman ps
-    
-    # List all containers (including stopped ones)
-    podman ps -a
-    
-    # Execute a command in the running container
-    podman exec -it my-app bash
-    
-    # Stop the container
-    podman stop my-app
-    
-    # Remove the container
-    podman rm my-app
-    ```
-
-=== "Docker"
-
-    ```powershell
-    # Create and run a container in the background
-    docker run -d --name my-app ubuntu:24.04 sleep 3600
-    
-    # List running containers
-    docker ps
-    
-    # List all containers (including stopped ones)
-    docker ps -a
-    
-    # Execute a command in the running container
-    docker exec -it my-app bash
-    
-    # Stop the container
-    docker stop my-app
-    
-    # Remove the container
-    docker rm my-app
-    ```
-
-### Linux & macOS
+### Common Container Operations
 
 === "Podman"
 
@@ -238,8 +199,11 @@ Containers have a lifecycle. They're created, they run, they stop, and they can 
     # Execute a command in the running container
     podman exec -it my-app bash
     
-    # Stop the container
+    # Stop the container (gracefully)
     podman stop my-app
+    
+    # Start a stopped container (no download, just restart)
+    podman start my-app
     
     # Remove the container
     podman rm my-app
@@ -260,8 +224,11 @@ Containers have a lifecycle. They're created, they run, they stop, and they can 
     # Execute a command in the running container
     docker exec -it my-app bash
     
-    # Stop the container
+    # Stop the container (gracefully)
     docker stop my-app
+    
+    # Start a stopped container (no download, just restart)
+    docker start my-app
     
     # Remove the container
     docker rm my-app
@@ -269,13 +236,14 @@ Containers have a lifecycle. They're created, they run, they stop, and they can 
 
 **Breaking this down:**
 
-- `run -d` - Run in the background (detached mode)
+- `run -d` - Download image (if needed) and run in the background (detached mode)
 - `--name my-app` - Give the container a name so you can reference it later
 - `sleep 3600` - The container keeps running for an hour (stays alive so you can use `exec`)
 - `ps` - List containers (like `ls` for containers)
-- `exec` - Run a command inside a running container (without starting a new one)
+- `exec` - Run a command inside a running container
 - `stop` - Gracefully stop the container
-- `rm` - Delete the container
+- `start` - Restart a stopped container (the image is already there; no download happens)
+- `rm` - Delete the container permanently
 
 ## Images vs. Containers
 
